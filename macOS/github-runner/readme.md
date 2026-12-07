@@ -36,7 +36,19 @@ If the Mac has not been used as a build node before, do the following first (ide
 
 ## Registering the runner
 
-The `ansible/` directory automates the same steps: it generates a registration token via the GitHub API and configures/installs the runner as a service.
+The `ansible/` directory provisions a fresh Mac for building Mantid and registers it as a runner. The playbook runs these roles in order:
+
+| Role | Tag(s) | Purpose |
+| --- | --- | --- |
+| `make_sudo` / `unmake_sudo` | `always` | Temporarily grant admin rights via the Privileges app on ISIS-managed Macs (ignored elsewhere). |
+| `homebrew` | `homebrew`, `dependencies` | Install and upgrade Homebrew and OpenSSL; add `/opt/homebrew/bin` to `/etc/paths`. |
+| `sdk` | `sdk`, `dependencies` | Install the `MacOSX10.10.sdk` into `/opt` if missing. |
+| `create_dmg` | `dmg`, `dependencies` | Install the `create-dmg` tooling used for packaging (prompts for a manual `npm install --global create-dmg` if needed). |
+| `other_dependencies` | `other_dependencies`, `dependencies` | Install `git` via Homebrew. |
+| `settings` | `settings` | Disable the screensaver and saved-state dialogs; restart after power failure. |
+| `runner` | `runner` | Generate a registration token via the GitHub API, then configure and install the runner as a `launchd` service. |
+
+These roles (except `runner`) are copies of the ones in [`macOS/jenkins-node/ansible/roles`](../jenkins-node/ansible/roles). Use `--tags`/`--skip-tags` to run part of the playbook, e.g. `-t runner` to only (re)register the runner on an already provisioned machine.
 
 1. Clone the [`dockerfiles`](https://github.com/mantidproject/dockerfiles) repo and navigate to `macOS/github-runner/ansible`.
 
@@ -57,9 +69,11 @@ The `ansible/` directory automates the same steps: it generates a registration t
 
    ```ini
    [all]
-   <IP_ADDRESS_OR_HOSTNAME_1> runner_name=<NAME_OF_RUNNER_1>
-   <IP_ADDRESS_OR_HOSTNAME_2> runner_name=<NAME_OF_RUNNER_2>
+   <IP_ADDRESS_OR_HOSTNAME_1> agent_name=<NAME_OF_RUNNER_1>
+   <IP_ADDRESS_OR_HOSTNAME_2> agent_name=<NAME_OF_RUNNER_2>
    ```
+
+   Uses `agent_name`, the same host-var convention as the `macOS/jenkins-node` inventory, so existing inventory entries can be reused as-is.
 
 5. Add your SSH key to each host if you haven't already:
 
@@ -74,7 +88,9 @@ The `ansible/` directory automates the same steps: it generates a registration t
    ansible-playbook -i inventory.txt github-runner.yml -u mantidbuilder -K
    ```
 
-   `-K` prompts for the `mantidbuilder` account password, needed to install the `launchd` service.
+   `-K` prompts for the `mantidbuilder` account password, needed for the steps that use `sudo` (e.g. updating `/etc/paths`, moving the SDK into `/opt`, power-failure settings).
+
+   If `create-dmg` is missing, the play pauses and asks you to install it manually on the host; press Enter to continue once done.
 
 7. Confirm the runner(s) appear at `https://github.com/mantidproject/mantid/settings/actions/runners` within a minute or two.
 

@@ -14,5 +14,21 @@
       when: github_token == ""
 
   roles:
+    # Roles shared with the macOS Jenkins node playbook (macOS/jenkins-node/ansible).
+    # make_sudo/unmake_sudo are needed because homebrew, sdk and settings use become.
+    - role: make_sudo
+      tags: [always]
+    - role: homebrew
+      tags: [homebrew, dependencies]
+    - role: sdk
+      tags: [sdk, dependencies]
+    - role: create_dmg
+      tags: [dmg, dependencies]
+    - role: other_dependencies
+      tags: [other_dependencies, dependencies]
+    - role: settings
+      tags: [settings]
     - role: runner
-      tags: "runner"
+      tags: [runner]
+    - role: unmake_sudo
+      tags: [always]
