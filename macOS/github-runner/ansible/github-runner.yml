@@ -1,0 +1,35 @@
+- name: Deploy native GitHub runner for Mantid builds (macOS)
+  hosts: all
+  vars:
+    organization: mantidproject
+    repository: mantid
+    github_token: "{{ lookup('ansible.builtin.env', 'GITHUB_TOKEN') }}"
+    runner_version: "latest"
+    runner_arch: "osx-arm64"
+
+  pre_tasks:
+    - name: Fail if github token is missing
+      fail:
+        msg: "GITHUB_TOKEN is not set"
+      when: github_token == ""
+
+  roles:
+    # All roles except runner live in macOS/common/roles (see roles_path in ansible.cfg)
+    # and are shared with the macOS Jenkins node playbook.
+    # make_sudo/unmake_sudo are needed because homebrew, sdk and settings use become.
+    - role: make_sudo
+      tags: [always]
+    - role: homebrew
+      tags: [homebrew, dependencies]
+    - role: sdk
+      tags: [sdk, dependencies]
+    - role: create_dmg
+      tags: [dmg, dependencies]
+    - role: other_dependencies
+      tags: [other_dependencies, dependencies]
+    - role: settings
+      tags: [settings]
+    - role: runner
+      tags: [runner]
+    - role: unmake_sudo
+      tags: [always]

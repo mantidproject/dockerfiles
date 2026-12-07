@@ -2,7 +2,7 @@
 # Check for the MacOSX SDK and install if necessary.
 
 - name: Check for the MacOSX SDK
-  stat:
+  ansible.builtin.stat:
     path: /opt/MacOSX10.10.sdk
   register: sdk_stats
   
@@ -16,29 +16,31 @@
 
     - name: Ensure that gnu-tar has been added to the path
       ansible.builtin.lineinfile:
-        path: ~/.zshenv
+        path: "{{ ansible_env.HOME }}/.zshenv"
         line: export PATH="/opt/homebrew/opt/gnu-tar/libexec/gnubin:$PATH"
         create: true
 
     - name: Download the Mac SDK.
       ansible.builtin.get_url:
         url: https://github.com/phracker/MacOSX-SDKs/releases/download/11.3/MacOSX10.10.sdk.tar.xz
-        dest: ~/
-        mode: '777'
+        dest: "{{ ansible_env.HOME }}/"
+        mode: "0644"
         force: true
 
     - name: Unarchive the Mac SDK.
       ansible.builtin.unarchive:
-        src: ~/MacOSX10.10.sdk.tar.xz
-        dest: ~/
+        src: "{{ ansible_env.HOME }}/MacOSX10.10.sdk.tar.xz"
+        dest: "{{ ansible_env.HOME }}/"
         remote_src: yes
 
     - name: Move the Mac SDK into opt
-      shell: mv /Users/mantidbuilder/MacOSX10.10.sdk /opt
+      ansible.builtin.command:
+        cmd: mv "{{ ansible_env.HOME }}/MacOSX10.10.sdk" /opt
+        creates: /opt/MacOSX10.10.sdk
       become: true
 
     - name: Remove the downloaded Mac SDK Tarball.
       ansible.builtin.file:
-        path: ~/MacOSX10.10.sdk.tar.xz
+        path: "{{ ansible_env.HOME }}/MacOSX10.10.sdk.tar.xz"
         state: absent
 
