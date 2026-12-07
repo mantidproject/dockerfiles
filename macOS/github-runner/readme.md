@@ -48,7 +48,7 @@ The `ansible/` directory provisions a fresh Mac for building Mantid and register
 | `settings` | `settings` | Disable the screensaver and saved-state dialogs; restart after power failure. |
 | `runner` | `runner` | Generate a registration token via the GitHub API, then configure and install the runner as a `launchd` service. |
 
-These roles (except `runner`) are copies of the ones in [`macOS/jenkins-node/ansible/roles`](../jenkins-node/ansible/roles). Use `--tags`/`--skip-tags` to run part of the playbook, e.g. `-t runner` to only (re)register the runner on an already provisioned machine.
+All roles except `runner` live in [`macOS/common/roles`](../common/roles) and are shared with the [macOS Jenkins node](../jenkins-node/README.md) playbook; `ansible.cfg` adds that directory to the `roles_path`, so run `ansible-playbook` from the `ansible/` directory. Use `--tags`/`--skip-tags` to run part of the playbook, e.g. `-t runner` to only (re)register the runner on an already provisioned machine.
 
 1. Clone the [`dockerfiles`](https://github.com/mantidproject/dockerfiles) repo and navigate to `macOS/github-runner/ansible`.
 

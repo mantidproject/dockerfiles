@@ -91,6 +91,8 @@ There are few steps that need to be manually taken on a brand new machine before
 
 The ansible scripts will set up the machine and connect it to the Jenkins controller ready for running builds and other jobs.
 
+The Jenkins-specific roles (`java`, `agent`) live in `ansible/roles`. The roles that set up the machine itself (`homebrew`, `sdk`, `create_dmg`, `other_dependencies`, `settings`, `make_sudo`, `unmake_sudo`) live in [`macOS/common/roles`](../common/roles) and are shared with the [macOS GitHub runner](../github-runner/readme.md) playbook. `ansible.cfg` adds that directory to the `roles_path`, so run `ansible-playbook` from the `ansible/` directory.
+
 ### Getting the Right Environment
 
 1. Clone the [`dockerfiles`](https://github.com/mantidproject/dockerfiles) repo and navigate to `macOS/jenkins-node/ansible`.

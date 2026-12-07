@@ -1,0 +1,12 @@
+---
+# Configure macOS settings for build nodes.
+
+- name: Disable screensaver.
+  ansible.builtin.command: defaults write com.apple.screensaver idleTime 0
+
+- name: Disable saved application states to avoid dialog.
+  ansible.builtin.command: defaults write org.python.python NSQuitAlwaysKeepsWindows -bool false
+
+- name: Ensure the machine boots back up after a power failure.
+  ansible.builtin.command: systemsetup -setrestartpowerfailure on
+  become: true

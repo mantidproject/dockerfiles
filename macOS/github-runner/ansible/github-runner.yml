@@ -14,7 +14,8 @@
       when: github_token == ""
 
   roles:
-    # Roles shared with the macOS Jenkins node playbook (macOS/jenkins-node/ansible).
+    # All roles except runner live in macOS/common/roles (see roles_path in ansible.cfg)
+    # and are shared with the macOS Jenkins node playbook.
     # make_sudo/unmake_sudo are needed because homebrew, sdk and settings use become.
     - role: make_sudo
       tags: [always]
