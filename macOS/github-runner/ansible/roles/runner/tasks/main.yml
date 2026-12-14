@@ -67,6 +67,7 @@
 - name: Clear the quarantine attribute so macOS Gatekeeper doesn't block the binaries
   ansible.builtin.shell: xattr -dr com.apple.quarantine "{{ ansible_env.HOME }}/actions-runner"
   when: not runner_configured.stat.exists
+  become: yes
 
 - name: Configure the runner
   ansible.builtin.command:
