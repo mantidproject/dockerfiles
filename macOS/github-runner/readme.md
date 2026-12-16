@@ -34,6 +34,30 @@ If the Mac has not been used as a build node before, do the following first (ide
   ssh-copy-id mantidbuilder@<HOST>
   ```
 
+## Ansible Vault
+
+Machine hostnames and agent names for existing nodes are stored in this repository, encrypted, by Ansible Vault. Set this up locally so that you can access and amend any relevant machines.
+
+- Create a new file in this directory called `vault-password.txt`. Ensure it is not being tracked by git.
+- Copy the password, stored in Keeper, for the "Mac Inventory Ansible Vault" into this password file.
+- The `inventory_template.txt` file contains the hostnames and runner names for all macOS runners currently setup at ISIS.
+- When performing operations on macOS runners, use the following to view the template and use it to create a regular `inventory.txt` file for the runners you want to deploy.
+
+```sh
+ansible-vault view --vault-password-file vault-password.txt inventory_template.txt > inventory.txt
+```
+- If a new runner is being created, or a new Mac has been set up, edit the file to add the new hostnames and runner names to the template:
+
+```sh
+ansible-vault edit --vault-password-file vault-password.txt inventory_template.txt
+```
+
+- If the entire inventory template is copied, then `--limit <HOSTNAME>` can be used in any ansible commands to only run playbooks on specific runners. For example:
+
+```sh
+ansible-playbook --limit ndw2559 github-runner.yml -i inventory.txt  -u mantidbuilder -t runner -K
+```
+
 ## Registering the runner
 
 The `ansible/` directory provisions a fresh Mac for building Mantid and registers it as a runner. The playbook runs these roles in order:
@@ -73,7 +97,7 @@ All roles except `runner` live in [`macOS/common/roles`](../common/roles) and ar
    <IP_ADDRESS_OR_HOSTNAME_2> agent_name=<NAME_OF_RUNNER_2>
    ```
 
-   Uses `agent_name`, the same host-var convention as the `macOS/jenkins-node` inventory, so existing inventory entries can be reused as-is.
+   See the [Ansible Vault](#ansible-vault) section for details on creating an inventory file from the template.
 
 5. Add your SSH key to each host if you haven't already:
 
